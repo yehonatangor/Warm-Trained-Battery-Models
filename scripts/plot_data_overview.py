@@ -48,7 +48,7 @@ def accumulate():
 
 def fig_coverage(grid):
     ncol = 3
-    fig, axes = plt.subplots(2, ncol, figsize=(COL2, 4.4), sharex=True, sharey=True, constrained_layout=True)
+    fig, axes = plt.subplots(2, ncol, figsize=(COL2, 3.5), sharex=True, sharey=True, constrained_layout=True)
     vmax = max(g.max() for g in grid.values()) / 3600
     for k, (ax, cell) in enumerate(zip(axes.flat, CELLS)):
         H = np.ma.masked_less_equal(grid[cell] / 3600.0, 0)  # hours per map cell
@@ -63,30 +63,34 @@ def fig_coverage(grid):
     cb = fig.colorbar(mesh, ax=axes, shrink=0.85, pad=0.01)
     cb.set_label("Time (h)")
     cb.ax.grid(False)
-    fig.savefig(OUT / "data_coverage_by_cell.png")
+    for ext in ("pdf", "png"):
+        fig.savefig(OUT / f"data_coverage_by_cell.{ext}")
     plt.close(fig)
 
 
 def fig_hours(hours):
-    fig, axes = plt.subplots(len(CELLS), 1, figsize=(COL2, 1.05 * len(CELLS) + 0.7), sharex=True,
-                             constrained_layout=True)
+    nrow, ncol = 3, 2
+    fig, axes = plt.subplots(nrow, ncol, figsize=(COL2, 3.3), sharex=True, constrained_layout=True)
     left, width = T_EDGES[:-1], np.diff(T_EDGES)
-    for ax, cell in zip(axes, CELLS):
+    for k, (ax, cell) in enumerate(zip(axes.flat, CELLS)):
         bottom = np.zeros(len(left))
         for group, st in SPLIT_STYLE.items():
             h = hours[cell][group]
             if h.sum() == 0:
                 continue
             ax.bar(left, h, width=width, bottom=bottom, align="edge", color=st["color"], hatch=st["hatch"],
-                   edgecolor="white", linewidth=0.5, label=group)
+                   edgecolor="white", linewidth=0.4, label=group)
             bottom += h
         ax.set_title(f"{LABEL[cell]} ({bottom.sum():,.0f} h)", loc="left")
-        ax.set_ylabel("Time (h)")
+        if k % ncol == 0:
+            ax.set_ylabel("Time (h)")
+        if k >= (nrow - 1) * ncol:
+            ax.set_xlabel("Temperature (°C)")
+        ax.set_xlim(T_EDGES[0], T_EDGES[-1])
         ax.grid(axis="x", visible=False)
-    axes[-1].set_xlabel("Temperature (°C)")
-    axes[-1].set_xlim(T_EDGES[0], T_EDGES[-1])
-    fig_legend(fig, axes, ncol=5, order=list(SPLIT_STYLE))
-    fig.savefig(OUT / "data_hours_by_temperature.png")
+    fig_legend(fig, axes.flat, ncol=5, order=list(SPLIT_STYLE))
+    for ext in ("pdf", "png"):
+        fig.savefig(OUT / f"data_hours_by_temperature.{ext}")
     plt.close(fig)
 
 

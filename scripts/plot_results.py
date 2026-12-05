@@ -30,9 +30,9 @@ CELLS = ["Samsung30T", "LGHG2", "Tesla2170", "TUBerlinM50LT", "LGM50"]
 HYP_CELLS = ["Samsung30T", "LGHG2", "Tesla2170"]
 MODELS = list(MODEL_STYLE)
 # Each model in the training-side summaries (folder, variant) and in results/test/summary.csv
-TRAIN_SRC = {"ARX": ("arx", None), "ECM (2 temps)": ("ecm", "single_2T"), "ECM (3 temps)": ("ecm", "single_3T"),
+TRAIN_SRC = {"ARX": ("arx", None), "ECM-2T": ("ecm", "single_2T"), "ECM-3T": ("ecm", "single_3T"),
              "SINDy": ("sindy", "full"), "LSTM": ("lstm", None)}
-TEST_NAME = {"ARX": "arx", "ECM (2 temps)": "ecm_single_2T", "ECM (3 temps)": "ecm_single_3T",
+TEST_NAME = {"ARX": "arx", "ECM-2T": "ecm_single_2T", "ECM-3T": "ecm_single_3T",
              "SINDy": "sindy_full"}
 SINDY_BLOCKS = ("output", "branch1", "branch2", "thermal")
 
@@ -65,7 +65,8 @@ def error_panels(d, cells, fname, models=MODELS):
     n = len(cells)
     ncol = min(n, 3)
     nrow = int(np.ceil(n / ncol))
-    fig, axes = plt.subplots(nrow, ncol, figsize=(COL2 if ncol > 1 else COL1, 2.1 * nrow + 0.6), squeeze=False,
+    h = 2.35 if ncol == 1 else (1.75 * nrow + 0.35)
+    fig, axes = plt.subplots(nrow, ncol, figsize=(COL2 if ncol > 1 else COL1, h), squeeze=False,
                              constrained_layout=True)
     for k, (ax, cell) in enumerate(zip(axes.flat, cells)):
         c = d[(d.cell == cell) & d.model.isin(models)]
@@ -87,7 +88,9 @@ def error_panels(d, cells, fname, models=MODELS):
     for ax in axes.flat[n:]:
         ax.set_visible(False)
     fig_legend(fig, axes.flat, ncol=len(models) if ncol > 1 else 2)
-    fig.savefig(OUT / fname)
+    stem = Path(fname).stem
+    for ext in ("pdf", "png"):
+        fig.savefig(OUT / f"{stem}.{ext}")
     plt.close(fig)
 
 
@@ -105,13 +108,14 @@ def fig_hypotheses():
             ok = share.loc[i, c] >= piv["required"].loc[i, c]
             text.loc[i, c] = (f"{int(piv['wins'].loc[i, c])}/{int(piv['files'].loc[i, c])} files\n"
                               f"{'supported' if ok else 'not supported'}")
-    fig, ax = plt.subplots(figsize=(COL2, 2.4), constrained_layout=True)
+    fig, ax = plt.subplots(figsize=(COL2, 2.15), constrained_layout=True)
     heatmap(ax, share, "Share of files won", annot=text.values, fmt="")
     ax.set_yticklabels([name[i] for i in share.index], rotation=0)
     ax.set_xticklabels([LABEL[c] for c in share.columns], rotation=0)
     ax.set_xlabel("")
     ax.set_ylabel("")
-    fig.savefig(OUT / "results_hypotheses.png")
+    for ext in ("pdf", "png"):
+        fig.savefig(OUT / f"results_hypotheses.{ext}")
     plt.close(fig)
 
 
@@ -128,13 +132,14 @@ def fig_band():
         return
     g = pd.concat(rows, ignore_index=True).groupby(["cell", "T_nominal"], as_index=False)[
         ["win_coverage", "win_width_mV"]].mean()
-    fig, axes = plt.subplots(1, 2, figsize=(COL2, 2.6), constrained_layout=True)
+    fig, axes = plt.subplots(1, 2, figsize=(COL2, 2.4), constrained_layout=True)
     for cell, c in g.groupby("cell", sort=False):
         c = c.sort_values("T_nominal")
         axes[0].plot(c.T_nominal, c.win_coverage, label=LABEL[cell], **CELL_STYLE[cell])
         axes[1].plot(c.T_nominal, c.win_width_mV, label=LABEL[cell], **CELL_STYLE[cell])
     axes[0].axhline(0.9, color="k", ls="--", lw=0.6)
-    axes[0].text(0.98, 0.91, "nominal 90 %", transform=axes[0].get_yaxis_transform(), ha="right", va="bottom")
+    axes[0].text(0.98, 0.91, "nominal 90 %", transform=axes[0].get_yaxis_transform(), ha="right", va="bottom",
+                 fontsize=7)
     axes[0].set_ylim(0, 1)
     axes[0].set_ylabel("Coverage (fraction)")
     log_if_wide(axes[1], g.win_width_mV)
@@ -142,7 +147,8 @@ def fig_band():
     for ax in axes:
         ax.set_xlabel("Temperature (°C)")
     fig_legend(fig, axes, ncol=3)
-    fig.savefig(OUT / "results_ensemble_band.png")
+    for ext in ("pdf", "png"):
+        fig.savefig(OUT / f"results_ensemble_band.{ext}")
     plt.close(fig)
 
 
@@ -167,10 +173,11 @@ def fig_sindy_terms():
         return
     m = pd.DataFrame(cols)
     m.index = [f"{eq}: {t}" for eq, t in m.index]
-    fig, ax = plt.subplots(figsize=(COL2, 0.2 * len(m) + 1.0), constrained_layout=True)
+    fig, ax = plt.subplots(figsize=(COL2, 0.17 * len(m) + 0.85), constrained_layout=True)
     heatmap(ax, m, "Share of refits keeping term", annot=True, fmt=".2f")
     ax.tick_params(axis="x", rotation=0)
-    fig.savefig(OUT / "results_sindy_terms.png")
+    for ext in ("pdf", "png"):
+        fig.savefig(OUT / f"results_sindy_terms.{ext}")
     plt.close(fig)
 
 

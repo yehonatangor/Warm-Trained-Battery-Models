@@ -39,3 +39,7 @@ dist/
 
 # Editor
 .vscode/
+
+# Other
+/references/
+/report work/

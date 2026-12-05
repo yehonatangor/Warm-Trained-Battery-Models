@@ -31,7 +31,7 @@ FIG = cfg.RESULTS / "figures"
 WEATHER = cfg.DATA_RAW / "weather" / "weather_winters_2015_2025.csv"
 
 CELLS = ["Samsung30T", "LGHG2", "Tesla2170"]
-MODELS = ["ARX", "ECM (2 temps)", "ECM (3 temps)", "SINDy", "LSTM"]
+MODELS = ["ARX", "ECM-2T", "ECM-3T", "SINDy", "LSTM"]
 CITY = {"EDMONTON_INTL_A": "Edmonton", "TORONTO_INTL_A": "Toronto", "LONDON_CS": "London ON"}
 CITY_LOOK = {
     "Edmonton": dict(color=OI["blue"], ls="-"),
@@ -81,7 +81,7 @@ def exposure(curves, weather):
 
 def plot_exposure(e):
     # Rows: offset, columns: city, bar groups: model, colour: cell
-    fig, axes = plt.subplots(len(OFFSETS), len(CITY), figsize=(COL2, 5.0), sharey=True,
+    fig, axes = plt.subplots(len(OFFSETS), len(CITY), figsize=(COL2, 4.1), sharey=True,
                              layout="constrained", squeeze=False)
     x = np.arange(len(MODELS))
     width = 0.8 / len(CELLS)
@@ -102,12 +102,13 @@ def plot_exposure(e):
         axes[i, 0].set_ylabel(f"Share of winter hours over {ERR_LIMIT:.0f} mV")
 
     fig_legend(fig, axes.flat, ncol=len(CELLS))
-    fig.savefig(FIG / "results_winter.png")
+    for ext in ("pdf", "png"):
+        fig.savefig(FIG / f"results_winter.{ext}")
     plt.close(fig)
 
 
 def plot_temperatures(weather):
-    fig, ax = plt.subplots(figsize=(COL1, 2.4), layout="constrained")
+    fig, ax = plt.subplots(figsize=(COL1, 2.05), layout="constrained")
     bins = np.arange(-46, 27, 1)
     for city, look in CITY_LOOK.items():
         hist, edges = np.histogram(weather.loc[weather.city == city, "T"], bins=bins, density=True)
@@ -117,7 +118,8 @@ def plot_temperatures(weather):
     ax.set_xlabel("Hourly air temperature (°C)")
     ax.set_ylabel("Share of winter hours per °C")
     fig_legend(fig, [ax], ncol=2)
-    fig.savefig(FIG / "winter_temperatures.png")
+    for ext in ("pdf", "png"):
+        fig.savefig(FIG / f"winter_temperatures.{ext}")
     plt.close(fig)
 
 

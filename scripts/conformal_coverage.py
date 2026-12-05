@@ -33,7 +33,7 @@ VARIANTS = ("standard", "arrhenius")
 def models(cell):
     R = cfg.RESULTS
     ocv, ecm = ec.ocv_ecm(cell)
-    out = {"ARX": ARXModel.load(R / "arx" / cell / "arx_params.json", ocv), "ECM (2 temps)": ecm}
+    out = {"ARX": ARXModel.load(R / "arx" / cell / "arx_params.json", ocv), "ECM-2T": ecm}
 
     sindy = R / "sindy" / cell / "full" / "sindy_params.json"
     if sindy.exists():
@@ -123,7 +123,7 @@ def figure(d):
     line = {"standard": dict(mfc="white", ls="--"), "arrhenius": {}}
     label = {"standard": "standard", "arrhenius": "Arrhenius-scaled"}
     cells = list(dict.fromkeys(d.cell))
-    fig, axes = plt.subplots(2, len(cells), figsize=(COL2, 4.2), sharex="col", sharey="row", layout="constrained",
+    fig, axes = plt.subplots(2, len(cells), figsize=(COL2, 3.6), sharex="col", sharey="row", layout="constrained",
                              squeeze=False)
     for j, cell in enumerate(cells):
         c = d[d.cell == cell]
@@ -141,8 +141,10 @@ def figure(d):
         axes[1, j].set_xlabel("Temperature (°C)")
     axes[0, 0].set_ylabel("Coverage")
     axes[1, 0].set_ylabel("Interval width (mV)")
-    fig_legend(fig, axes[0], ncol=2)
-    fig.savefig(OUT / "conformal_by_temperature.png")
+    fig_legend(fig, axes[0], ncol=4)
+    for ext in ("pdf", "png"):
+        fig.savefig(OUT / f"conformal_by_temperature.{ext}")
+    plt.close(fig)
 
 
 def main():

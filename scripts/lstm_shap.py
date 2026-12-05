@@ -126,7 +126,7 @@ def summary(d):
 
 def figure(s):
     cells = list(dict.fromkeys(s.cell))
-    fig, axes = plt.subplots(1, len(cells), figsize=(COL2, 2.4), sharey=True, layout="constrained", squeeze=False)
+    fig, axes = plt.subplots(1, len(cells), figsize=(COL2, 2.25), sharey=True, layout="constrained", squeeze=False)
     for ax, cell in zip(axes[0], cells):
         c = s[s.cell == cell]
         for group, color in GROUP_COLOR.items():
@@ -136,7 +136,9 @@ def figure(s):
         ax.set_xlabel("Temperature (°C)")
     axes[0, 0].set_ylabel("Share of mean |SHAP|")
     fig_legend(fig, axes[0], ncol=len(GROUP_COLOR))
-    fig.savefig(OUT / "shap_by_temperature.png")
+    for ext in ("pdf", "png"):
+        fig.savefig(OUT / f"shap_by_temperature.{ext}")
+    plt.close(fig)
 
 
 def main():

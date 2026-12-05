@@ -1,6 +1,6 @@
 """
 Shared figure settings for every plot script
-IEEE printed sizes, Times New Roman at 9 pt, Okabe-Ito colours with a fixed marker and line style per model and cell
+IEEE printed sizes, Times New Roman at 8 pt (7 pt ticks and legends), Okabe-Ito colours with a fixed marker and line style per model and cell
 (readable in greyscale), one blue scale for every heat map (darker = larger), left and bottom axis lines only,
 light grey grid, every line at least 0.5 pt
 Importing it selects the Agg backend and sets the rcParams, so import it before matplotlib.pyplot
@@ -12,7 +12,7 @@ import numpy as np
 matplotlib.use("Agg")
 
 COL1, COL2 = 3.5, 7.16  # IEEE one- and two-column widths (in)
-FS = 9  # every text size (pt)
+FS = 8  # base text size (pt); ticks and legends use 7 pt
 DPI = 600
 
 # Okabe-Ito palette, grey added for ARX and unused data
@@ -23,8 +23,8 @@ CMAP = "Blues"
 
 MODEL_STYLE = {  # one look per model in every figure
     "ARX": dict(color=OI["grey"], marker="D", ls="-."),
-    "ECM (2 temps)": dict(color=OI["blue"], marker="o", ls="-"),
-    "ECM (3 temps)": dict(color=OI["sky"], marker="p", ls=(0, (6, 2))),
+    "ECM-2T": dict(color=OI["blue"], marker="o", ls="-"),
+    "ECM-3T": dict(color=OI["sky"], marker="p", ls=(0, (6, 2))),
     "SINDy": dict(color=OI["orange"], marker="s", ls="--"),
     "LSTM": dict(color=OI["vermillion"], marker="^", ls=":"),
 }
@@ -52,8 +52,8 @@ matplotlib.rcParams.update({
     "font.family": "serif",
     "font.serif": ["Times New Roman", "Times", "Nimbus Roman", "DejaVu Serif"],
     "mathtext.fontset": "stix",
-    "font.size": FS, "axes.titlesize": FS, "axes.labelsize": FS, "xtick.labelsize": FS, "ytick.labelsize": FS,
-    "legend.fontsize": FS, "legend.title_fontsize": FS, "figure.titlesize": FS,
+    "font.size": 8, "axes.titlesize": 8, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7,
+    "legend.fontsize": 7, "legend.title_fontsize": 7, "figure.titlesize": 8,
     "axes.spines.top": False, "axes.spines.right": False,
     "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6,
     "xtick.minor.width": 0.5, "ytick.minor.width": 0.5,
