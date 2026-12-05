@@ -45,6 +45,7 @@ CORE = [
     ("8", "run_panasonic.py", [], None),
     ("9", "plot_data_overview.py", [], None),
     ("9", "plot_results.py", [], None),
+    ("9", "plot_example_trace.py", [], None),
     ("9", "download_weather.py", [], None),
     ("9", "winter_exposure.py", [], None),
 ]
